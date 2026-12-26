@@ -1046,10 +1046,34 @@ impl NvidiaAppLite {
                         with_right_align(ui, |ui| {
                             if let Some(ref upd) = self.update_result.clone() {
                                 if upd.update_available && upd.download_url.is_some() {
-                                    if fluent_primary_button(ui, tr(lang, "Actualizar controlador", "Update driver")).clicked() {
+                                    let ver_str = upd.latest_version.as_deref().unwrap_or("?");
+                                    let btn_lbl = match lang {
+                                        Lang::Es => format!("Actualizar a v{ver_str}"),
+                                        Lang::En => format!("Update to v{ver_str}"),
+                                    };
+                                    if fluent_primary_button(ui, &btn_lbl).clicked() {
                                         self.driver_install_is_update = true;
                                         self.show_clean_installer = true;
                                     }
+                                    ui.add_space(10.0);
+                                    egui::Frame::none()
+                                        .fill(Color32::from_rgb(0x1D, 0x2C, 0x16))
+                                        .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(0x3E, 0x66, 0x10)))
+                                        .rounding(egui::Rounding::same(6.0))
+                                        .inner_margin(egui::Margin::symmetric(10.0, 5.0))
+                                        .show(ui, |ui| {
+                                            let badge_txt = match lang {
+                                                Lang::Es => format!("Disponible: v{ver_str}"),
+                                                Lang::En => format!("Available: v{ver_str}"),
+                                            };
+                                            ui.label(egui::RichText::new(badge_txt).size(11.5).strong().color(NV_GREEN));
+                                        });
+                                } else if !upd.update_available {
+                                    ui.label(
+                                        egui::RichText::new(tr(lang, "Al día", "Up to date"))
+                                            .size(12.0)
+                                            .color(NV_GREEN),
+                                    );
                                 }
                             }
                         });

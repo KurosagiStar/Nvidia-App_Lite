@@ -411,7 +411,7 @@ pub fn run_managed_driver_install(
                 .creation_flags(CREATE_NO_WINDOW)
                 .status();
             for pkg in pkgs {
-                let raw = format!("\"{}\",UninstallPackage {} -silent", nvi2_dll.display(), pkg);
+                let raw = format!("\"{}\",UninstallPackage {} -silent -noreboot", nvi2_dll.display(), pkg);
                 let _ = Command::new(&rundll)
                     .raw_arg(&raw)
                     .creation_flags(CREATE_NO_WINDOW)
